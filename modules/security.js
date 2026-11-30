@@ -1,4 +1,8 @@
 let adminSession = null;
+
+const API_BASE = ["localhost", "127.0.0.1"].includes(location.hostname)
+    ? "http://localhost:3000"
+    : "https://zoo-9qur.onrender.com";
 export const Security = {
     allowedOrigins: [
         "http://localhost",
@@ -56,7 +60,7 @@ export const Security = {
     },*/
     adminLogin: async (password) => {
         try {
-            const res = await fetch("/api/admin/login", {
+            const res = await fetch(`${API_BASE}/api/admin/login`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ password })
@@ -81,7 +85,7 @@ export const Security = {
     getAdminToken: () => (Security.isAdmin() ? adminSession.token : null),
 
 
-    
+
 
     log: (type, message) => {
         window.securityLogs ??= [];

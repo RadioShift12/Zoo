@@ -36,6 +36,7 @@ self.addEventListener('activate', (e) => {
 
 // Network first fallback to Cache
 self.addEventListener('fetch', (e) => {
+  if (e.request.method !== 'GET') return;
   // Let browser extensions or non-http requests pass through cleanly
   if (!e.request.url.startsWith(self.location.origin)) return;
 
