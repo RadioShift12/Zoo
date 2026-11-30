@@ -7,6 +7,8 @@ export const Admin = {
      * Initializes the admin dashboard component.
      * @param {HTMLElement} container - The container element to render the dashboard in.
      */
+
+    
     initDashboard: async (container) => {
         container.textContent = "";
 
@@ -36,6 +38,7 @@ export const Admin = {
     },
 
     saveHealthUpdate: (value) => {
+        if (!Security.isAdmin()) { Security.log("AUTH", "Admin required"); return; }
         const index = Zoo.state.currentEditingIndex;
 
         if (index === null) return;
