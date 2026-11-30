@@ -59,17 +59,25 @@ export const Security = {
         }
     },*/
     adminLogin: async (password) => {
+        const url = `${API_BASE}/api/admin/login`;
         try {
-            const res = await fetch(`${API_BASE}/api/admin/login`, {
+            const res = await fetch(url, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ password })
             });
+            const text = await res.text();
+            console.log("Login ->", url, res.status, JSON.stringify(text.slice(0, 200)));
+
             if (!res.ok) {
-                Security.log("AUTH", "Admin login failed");
+                Security.log("AUTH", `Admin login failed (HTTP ${res.status})`);
                 return false;
             }
-            const { token, exp } = await res.json();
+            if (!text) {
+                Security.log("AUTH", `Empty response from ${url}. Not reaching server.js.`);
+                return false;
+            }
+            const { token, exp } = JSON.parse(text);
             adminSession = { token, exp };
             return true;
         } catch (err) {
@@ -77,7 +85,7 @@ export const Security = {
             return false;
         }
     },
-
+    
     adminLogout: () => { adminSession = null; },
 
     isAdmin: () => !!adminSession && adminSession.exp > Date.now(),
