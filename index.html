@@ -31,6 +31,11 @@
             <input type="text" id="animal-health" placeholder="Health Status" required>
             <span class="feedback-msg" id="health-feedback"></span>
         </div>
+        <div class="form-group">
+            <label for="animal-birthdate">Birth date (optional)</label>
+            <input type="date" id="animal-birthdate">
+            <span class="feedback-msg" id="birthdate-feedback"></span>
+        </div>
 
         <button type="submit">Add Animal</button>
     </form>
@@ -95,6 +100,13 @@
         </div>
     </div>
     
+    <section id="admin-login-section">
+        <form id="admin-login-form">
+            <input type="password" id="admin-password" placeholder="Admin password" autocomplete="current-password">
+            <button type="submit">Admin Login</button>
+        </form>
+        <span id="admin-login-feedback" class="feedback-msg"></span>
+    </section>
 
     <div id="zoo-container" class="card-grid"></div>
 

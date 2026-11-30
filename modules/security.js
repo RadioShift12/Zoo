@@ -1,3 +1,4 @@
+let adminSession = null;
 export const Security = {
     allowedOrigins: [
         "http://localhost",
@@ -31,7 +32,7 @@ export const Security = {
         return sessionStorage.getItem("csrf") === token;
     },
 
-    createAdminToken: () => {
+    /*createAdminToken: () => {
         const payload = {
             role: "admin",
             exp: Date.now() + 3600000
@@ -52,7 +53,35 @@ export const Security = {
         } catch {
             return false;
         }
+    },*/
+    adminLogin: async (password) => {
+        try {
+            const res = await fetch("/api/admin/login", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ password })
+            });
+            if (!res.ok) {
+                Security.log("AUTH", "Admin login failed");
+                return false;
+            }
+            const { token, exp } = await res.json();
+            adminSession = { token, exp };
+            return true;
+        } catch (err) {
+            Security.log("AUTH", err.message);
+            return false;
+        }
     },
+
+    adminLogout: () => { adminSession = null; },
+
+    isAdmin: () => !!adminSession && adminSession.exp > Date.now(),
+
+    getAdminToken: () => (Security.isAdmin() ? adminSession.token : null),
+
+
+    
 
     log: (type, message) => {
         window.securityLogs ??= [];

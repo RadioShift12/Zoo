@@ -1,9 +1,10 @@
 import { AnimalFund } from "./fund.js";
+import { getLifeStage, parseBirthDate } from "./ages.js";
 
 export class Animal {
     #healthStatus;
 
-    constructor({ id, name, species, health = "Healthy", status = "closed", coords, feeding, maintenance, fund }) {
+    constructor({ id, name, species, health = "Healthy", status = "closed", coords, feeding, maintenance, fund, birthDate }) {
         
         if (typeof id !== "number" || typeof name !== "string" || typeof species !== "string") {
             throw new Error("Invalid Animal constructor data");
@@ -19,6 +20,13 @@ export class Animal {
         this.feedingSchedule = feeding || "Not set";
         this.maintenanceRecords = maintenance || [];
         this.fund = new AnimalFund(Number.isFinite(fund) && fund >= 0 ? fund : 0);
+
+        if (birthDate) parseBirthDate(birthDate); // throws AgeError if bad
+        this.birthDate = birthDate || null;
+    }
+    
+    getLifeStage() {
+        return getLifeStage(this.species, this.birthDate);
     }
 
     getDistanceTo(visitorLat, visitorLng) { // I found this part online.

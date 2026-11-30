@@ -5,6 +5,7 @@ import { UI } from "./modules/ui.js";
 import { Admin } from "./modules/admin.js";
 import './components/AnimalCard.js';
 import { ValueError, AnimalFund } from "./modules/fund.js";
+import { parseBirthDate } from "./modules/ages.js";
 
 function runFundTests() {
     console.log("--- Fund Tests ---");
@@ -56,7 +57,18 @@ const REGEX_PATTERNS = {
 
 document.addEventListener("DOMContentLoaded", async () => {
     Security.generateCSRFToken();
-    Security.createAdminToken();
+    //Security.createAdminToken();
+    localStorage.removeItem("admin");
+
+    document.getElementById("admin-login-form")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const pw = document.getElementById("admin-password");
+        const ok = await Security.adminLogin(pw.value);
+        pw.value = "";
+        document.getElementById("admin-login-feedback").textContent =
+            ok ? "Admin mode on (1 hour)." : "Login failed.";
+        UI.renderAnimals(container, coor.longitude, coor.latitude);
+    });
 
     const container = document.getElementById("zoo-container");
     const feedback = document.getElementById("form-feedback");
@@ -90,6 +102,32 @@ document.addEventListener("DOMContentLoaded", async () => {
         const speciesFeedback = document.getElementById("species-feedback");
         const healthInput = document.getElementById("animal-health");
         const healthFeedback = document.getElementById("health-feedback");
+        const birthInput = document.getElementById("animal-birthdate");
+        const birthFeedback = document.getElementById("birthdate-feedback");
+        birthInput.max = new Date().toLocaleDateString("en-CA"); // today as YYYY-MM-DD
+
+        const validateBirthDate = () => {
+            if (!birthInput.value) { // optional field
+                birthInput.classList.remove("valid", "invalid");
+                birthFeedback.textContent = "";
+                return true;
+            }
+            try {
+                parseBirthDate(birthInput.value);
+                birthInput.classList.add("valid");
+                birthInput.classList.remove("invalid");
+                birthFeedback.textContent = "✓ Looks good!";
+                birthFeedback.className = "feedback-msg success";
+                return true;
+            } catch (err) {
+                birthInput.classList.add("invalid");
+                birthInput.classList.remove("valid");
+                birthFeedback.textContent = err.message;
+                birthFeedback.className = "feedback-msg error";
+                return false;
+            }
+        };
+        birthInput.addEventListener("input", validateBirthDate);
 
         // Input listeners for real time validation
         nameInput?.addEventListener("input", () => {
@@ -111,14 +149,16 @@ document.addEventListener("DOMContentLoaded", async () => {
             const isNameValid = validateField(nameInput, nameFeedback, REGEX_PATTERNS.name, "Name must start with a capital letter and contain only letters (min 2 chars).");
             const isSpeciesValid = validateField(speciesInput, speciesFeedback, REGEX_PATTERNS.species, "Species must start with a capital letter and contain only letters (min 2 chars).");
             const isHealthValid = validateField(healthInput, healthFeedback, REGEX_PATTERNS.health, "Please enter a valid status (Healthy, Good, Excellent, Fair, Sick).");
+            const isBirthValid = validateBirthDate();
 
-            if (isNameValid && isSpeciesValid && isHealthValid) {
+           if (isNameValid && isSpeciesValid && isHealthValid && isBirthValid) {
                 const newAnimalData = {
                     id: Date.now(),
                     name: nameInput.value.trim(),
                     species: speciesInput.value.trim(),
                     health: healthInput.value.trim(),
-                    status: "closed"
+                    status: "closed",
+                    birthDate: birthInput.value || null
                 };
 
                 Zoo.addAnimal(newAnimalData);
@@ -128,8 +168,9 @@ document.addEventListener("DOMContentLoaded", async () => {
 
                 // Reset form
                 addAnimalForm.reset();
-                [nameInput, speciesInput, healthInput].forEach(el => el.classList.remove("valid", "invalid"));
-                [nameFeedback, speciesFeedback, healthFeedback].forEach(el => el.textContent = "");
+                [nameInput, speciesInput, healthInput, birthInput].forEach(el => el.classList.remove("valid", "invalid"));
+                [nameFeedback, speciesFeedback, healthFeedback, birthFeedback].forEach(el => el.textContent = "");
+                
             } else {
                 // Failure
                 globalFeedback.style.color = "#d32f2f";
@@ -228,11 +269,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     const cancelBtn = document.getElementById("cancel-health-btn");
     const input = document.getElementById("health-input");
 
-    
-
-
-
-        // 7. Fund Modal Logic
     const fundModal = document.getElementById("fund-modal");
     const fundError = document.getElementById("fund-error");
 

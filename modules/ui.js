@@ -61,6 +61,13 @@ export const UI = {
             const btnHealth = document.createElement("button");
             btnHealth.textContent = "Edit Health";
 
+            const lifeInfo = animal.getLifeStage();
+            const lifeStage = document.createElement("p");
+            lifeStage.className = "life-stage";
+            lifeStage.textContent = lifeInfo
+                ? `Life stage: ${lifeInfo.stage} (${lifeInfo.years.toFixed(1)} yrs)`
+                : "Life stage: birth date not recorded";
+
             btnHealth.onclick = () => {
                 if (!Security.isAdmin()) {
                     Security.log("AUTH", "Admin required");
@@ -70,7 +77,6 @@ export const UI = {
                 UI.openHealthModal(index);
             };
             populateAnimalOptions();
-
 
             const fundText = document.createElement("p");
             fundText.className = "fund-balance";
@@ -85,7 +91,7 @@ export const UI = {
             btnSpend.onclick = () => UI.openFundModal(index, "spend");
 
 
-            card.append(title, species, health, schedule, coords, distText, fundText, btnToggle, btnHealth, btnDonate);
+            card.append(title, species, health, lifeStage, schedule, coords, distText, fundText, btnToggle, btnHealth, btnDonate);
             if (Security.isAdmin()) card.append(btnSpend);
             container.appendChild(card);
         });
