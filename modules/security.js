@@ -2,7 +2,7 @@ let adminSession = null;
 
 const API_BASE = ["localhost", "127.0.0.1"].includes(location.hostname)
     ? "http://localhost:3000"
-    : "https://zoo-9qur.onrender.com";
+    : "https://zoonodeapiretry.onrender.com";
 export const Security = {
     allowedOrigins: [
         "http://localhost",
@@ -85,7 +85,7 @@ export const Security = {
             return false;
         }
     },
-    
+
     adminLogout: () => { adminSession = null; },
 
     isAdmin: () => !!adminSession && adminSession.exp > Date.now(),
