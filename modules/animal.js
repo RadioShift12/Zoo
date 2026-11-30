@@ -21,7 +21,7 @@ export class Animal {
         this.maintenanceRecords = maintenance || [];
         this.fund = new AnimalFund(Number.isFinite(fund) && fund >= 0 ? fund : 0);
 
-        if (birthDate) parseBirthDate(birthDate); // throws AgeError if bad
+        if (birthDate) parseBirthDate(birthDate);
         this.birthDate = birthDate || null;
     }
     

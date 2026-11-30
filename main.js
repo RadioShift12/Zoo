@@ -115,7 +115,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         const healthFeedback = document.getElementById("health-feedback");
         const birthInput = document.getElementById("animal-birthdate");
         const birthFeedback = document.getElementById("birthdate-feedback");
-        birthInput.max = new Date().toLocaleDateString("en-CA"); // today as YYYY-MM-DD
+        birthInput.max = new Date().toLocaleDateString("en-CA"); 
 
         const validateBirthDate = () => {
             if (!birthInput.value) { // optional field
@@ -160,7 +160,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 Security.log("AUTH", "Admin required to add animals");
                 globalFeedback.style.color = "#d32f2f";
                 globalFeedback.textContent = "Admin login required to add animals.";
-                updateAdminUI();               // re-hides the form if the session expired
+                updateAdminUI();
                 return;
             }
             // One more validation, just in case.
