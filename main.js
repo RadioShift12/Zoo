@@ -67,6 +67,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         pw.value = "";
         document.getElementById("admin-login-feedback").textContent =
             ok ? "Admin mode on (1 hour)." : "Login failed.";
+        updateAdminUI();  
         UI.renderAnimals(container, coor.longitude, coor.latitude);
     });
 
@@ -75,6 +76,16 @@ document.addEventListener("DOMContentLoaded", async () => {
     const addAnimalForm = document.getElementById("add-animal-form");
     const globalFeedback = document.getElementById("add-animal-feedback");
 
+
+    const addAnimalSection = document.getElementById("add-animal-section");
+
+    const updateAdminUI = () => {
+        const admin = Security.isAdmin();
+        addAnimalSection?.classList.toggle("hidden", !admin);
+        const btn = addAnimalForm?.querySelector('button[type="submit"]');
+        if (btn) btn.disabled = !admin;
+    };
+    updateAdminUI();
 
 
     if (addAnimalForm) {
@@ -145,6 +156,13 @@ document.addEventListener("DOMContentLoaded", async () => {
         addAnimalForm.addEventListener("submit", (e) => {
             e.preventDefault();
 
+            if (!Security.isAdmin()) {
+                Security.log("AUTH", "Admin required to add animals");
+                globalFeedback.style.color = "#d32f2f";
+                globalFeedback.textContent = "Admin login required to add animals.";
+                updateAdminUI();               // re-hides the form if the session expired
+                return;
+            }
             // One more validation, just in case.
             const isNameValid = validateField(nameInput, nameFeedback, REGEX_PATTERNS.name, "Name must start with a capital letter and contain only letters (min 2 chars).");
             const isSpeciesValid = validateField(speciesInput, speciesFeedback, REGEX_PATTERNS.species, "Species must start with a capital letter and contain only letters (min 2 chars).");
