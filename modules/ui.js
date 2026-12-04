@@ -1,6 +1,21 @@
 import { Security } from "./security.js";
 import { Zoo } from "./zoo.js";
 
+
+const HEALTH_ORDER = ["critical", "sick", "fair", "good", "healthy", "excellent"];
+
+const healthRank = (animal) => {
+    const rank = HEALTH_ORDER.indexOf(animal.status.toLowerCase());
+    return rank === -1 ? HEALTH_ORDER.length : rank; 
+};
+
+const compareAnimals = (a, b, sortBy) => {
+    let result = 0;
+    if (sortBy === "species") result = a.species.localeCompare(b.species);
+    if (sortBy === "health") result = healthRank(a) - healthRank(b);
+    return result || a.name.localeCompare(b.name); 
+};
+
 export const UI = {
 
     
@@ -26,7 +41,26 @@ export const UI = {
                 animalSelect.appendChild(opt);
             });
         }
-        Zoo.getAnimals().forEach((animal, index) => {
+        
+
+
+        const show = document.getElementById("show-filter")?.value ?? "all";
+        const sortBy = document.getElementById("sort-by")?.value ?? "name";
+
+        const visible = Zoo.getAnimals()
+            .map((animal, index) => ({ animal, index })) // keep the original index
+            .filter(({ animal }) => show === "all" || animal.availability === show)
+            .sort((a, b) => compareAnimals(a.animal, b.animal, sortBy));
+
+        populateAnimalOptions();
+
+        if (visible.length === 0) {
+            const empty = document.createElement("p");
+            empty.textContent = "No animals match this filter.";
+            container.appendChild(empty);
+        }
+
+        visible.forEach(({ animal, index }) => {
             const card = document.createElement("div");
             card.className = `animal-card ${animal.availability}`;
 
@@ -55,7 +89,7 @@ export const UI = {
             btnToggle.textContent = "Toggle";
             btnToggle.onclick = () => {
                 animal.toggleAvailability();
-                UI.renderAnimals(container);
+                UI.renderAnimals(container, currentLng, currentLat);
             };
 
             const btnHealth = document.createElement("button");
