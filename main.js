@@ -69,11 +69,6 @@ document.addEventListener("DOMContentLoaded", async () => {
             ok ? "Admin mode on (1 hour)." : "Login failed.";
         updateAdminUI();  
         
-
-        ["show-filter", "sort-by"].forEach((id) => {
-        document.getElementById(id)?.addEventListener("change", () => {
-            UI.renderAnimals(container, coor.longitude, coor.latitude);
-        });
     });
         //UI.renderAnimals(container, coor.longitude, coor.latitude);
     });
@@ -94,6 +89,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     };
     updateAdminUI();
 
+    ["show-filter", "sort-by"].forEach((id) => {
+        document.getElementById(id)?.addEventListener("change", () => {
+            UI.renderAnimals(container, coor.longitude, coor.latitude);
+        });
 
     if (addAnimalForm) {
         // I didnt want to type it multiple times.
