@@ -68,9 +68,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         document.getElementById("admin-login-feedback").textContent =
             ok ? "Admin mode on (1 hour)." : "Login failed.";
         updateAdminUI();  
-        
-    });
-        //UI.renderAnimals(container, coor.longitude, coor.latitude);
+        UI.renderAnimals(container, coor.longitude, coor.latitude);
     });
 
     const container = document.getElementById("zoo-container");
@@ -93,6 +91,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         document.getElementById(id)?.addEventListener("change", () => {
             UI.renderAnimals(container, coor.longitude, coor.latitude);
         });
+    });
 
     if (addAnimalForm) {
         // I didnt want to type it multiple times.
@@ -329,7 +328,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     saveBtn?.addEventListener("click", () => {
         Admin.saveHealthUpdate(input.value);
         document.getElementById("health-modal").classList.add("hidden");
-        UI.renderAnimals(container, coor.longitude, coor.latitude);
+        UI.renderAnimals(container);
     });
 
     cancelBtn?.addEventListener("click", () => {
@@ -359,8 +358,6 @@ function runZooTests() {
     } catch (e) {
         assert("Test 1: Valid Animal Creation", false);
     }
-    const testIndex = Zoo.getAnimals().findIndex(a => a.id === 99);
-    if (testIndex !== -1) Zoo.getAnimals().splice(testIndex, 1);
 
     // TEST 2
     const maliciousInput = "<script>alert('hack')</script>";
